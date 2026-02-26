@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InMoov Servo Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>InMoov <span>Servo Control</span></h1>
+        <div class="status-badge">System Online</div>
+      </header>
+
+      <div class="grid" id="servo-grid">
+        <!-- Los controles de los servos se cargarán aquí dinámicamente -->
+      </div>
+
+      <footer>
+        <button id="neutral-btn" class="btn-primary">GLOBAL NEUTRAL</button>
+        <div class="speed-control">
+          <label>Smoothness (Speed):</label>
+          <input type="range" id="global-speed" min="0" max="100" value="0" />
+          <span id="speed-val">Instant</span>
+        </div>
+      </footer>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
