@@ -33,9 +33,20 @@ def move_servo():
     sc.move_to(channel, angle, speed=speed)
     return jsonify({'status': 'ok', 'current': sc.current_angles[channel]})
 
+@app.route('/api/move_group', methods=['POST'])
+def move_group():
+    data = request.json
+    channels = data.get('channels', [])
+    angle = int(data.get('angle'))
+    speed = int(data.get('speed', 0))
+    
+    sc.move_group(channels, angle, speed=speed)
+        
+    return jsonify({'status': 'ok'})
+
 @app.route('/api/neutral', methods=['POST'])
 def all_neutral():
-    for ch in [5,6,7,8,9,10,11,12,13,14,15]:
+    for ch in sorted(SERVO_MAP.keys()):
         sc.move_to(ch, 90)
     return jsonify({'status': 'ok'})
 

@@ -59,15 +59,78 @@ h1 span {
   margin-bottom: 2rem;
 }
 
+.group-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.group-card {
+  background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(88, 166, 255, 0.02));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(88, 166, 255, 0.2);
+  padding: 1.8rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.group-card h3 {
+  color: var(--accent-color);
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.group-selectors {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.group-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  color: var(--text-color);
+  padding: 0.4rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.group-btn.active-a {
+  background: rgba(88, 166, 255, 0.3);
+  border-color: var(--accent-color);
+  color: white;
+}
+
+.group-btn.active-b {
+  background: rgba(218, 54, 51, 0.3);
+  border-color: #da3633;
+  color: white;
+}
+
+.group-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-color);
+  box-shadow: 0 10px 30px rgba(88, 166, 255, 0.1);
+}
+
+.group-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.05);
+}
+
 .card {
   background: var(--card-bg);
   backdrop-filter: blur(10px);
   border: 1px solid var(--glass-border);
   padding: 1.5rem;
   border-radius: 16px;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .card:hover {

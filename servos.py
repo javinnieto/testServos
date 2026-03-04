@@ -22,17 +22,18 @@ SERVO_SPECS = {
 }
 
 SERVO_MAP = {
-    0: {'name': 'boca', 'model': 'REV411097', 'range': [60, 120]},
-    1: {'name': 'cuello_roll_izq', 'model': 'REV411097', 'range': [30, 150]},
-    2: {'name': 'cuello_roll_der', 'model': 'REV411097', 'range': [30, 150]},
-    3: {'name': 'cuello_pitch', 'model': 'HS805BB', 'range': [45, 135]},
-    4: {'name': 'cuello_yaw', 'model': 'HS805BB', 'range': [30, 150]},
-    5: {'name': 'ojo_izq_horizontal', 'model': 'S0009M', 'range': [45, 135]},
-    6: {'name': 'ojo_der_horizontal', 'model': 'S0009M', 'range': [45, 135]},
-    7: {'name': 'ojo_izq_vertical', 'model': 'S0009M', 'range': [60, 120]},
-    8: {'name': 'ojo_der_vertical', 'model': 'S0009M', 'range': [60, 120]},
-    9: {'name': 'parpado_superior', 'model': 'S0009M', 'range': [70, 110]},
-    10: {'name': 'parpado_inferior', 'model': 'S0009M', 'range': [70, 110]},
+    5: {'name': 'boca', 'model': 'REV411097', 'range': [35, 160]},
+    6: {'name': 'ojo_izq_horizontal', 'model': 'S0009M', 'range': [35, 160]},
+    7: {'name': 'ojo_der_horizontal', 'model': 'S0009M', 'range': [35, 160]},
+    8: {'name': 'ojo_izq_vertical', 'model': 'S0009M', 'range': [35, 160]},
+    9: {'name': 'ojo_der_vertical', 'model': 'S0009M', 'range': [35, 160]},
+    10: {'name': 'parpado_superior', 'model': 'S0009M', 'range': [35, 160]},
+    11: {'name': 'parpado_inferior', 'model': 'S0009M', 'range': [35, 160]},
+    12: {'name': 'cuello_roll_izq', 'model': 'REV411097', 'range': [35, 160]},
+    13: {'name': 'cuello_pitch', 'model': 'HS805BB', 'range': [35, 160]},
+    14: {'name': 'cuello_yaw', 'model': 'HS805BB', 'range': [35, 160]},
+    15: {'name': 'cuello_roll_der', 'model': 'REV411097', 'range': [35, 160]},
+
 }
 
 class ServoController:
@@ -113,6 +114,68 @@ class ServoController:
                 time.sleep(delay)
             
             self.current_angles[channel] = target_angle
+    def move_group(self, channels, target_angle, speed=0):
+        """
+        Mueve múltiples servos al mismo ángulo simultáneamente.
+        """
+        valid_channels = [ch for ch in channels if ch in SERVO_MAP]
+        if not valid_channels:
+            return
+
+        # Filtrar por rango de seguridad para cada servo
+        target_servos = []
+        for ch in valid_channels:
+            s_map = SERVO_MAP[ch]
+            if s_map['range'][0] <= target_angle <= s_map['range'][1]:
+                target_servos.append(ch)
+            else:
+                print(f"Ángulo {target_angle} fuera de rango para {s_map['name']}. Omitiendo.")
+
+        if not target_servos:
+            return
+
+        if speed <= 0:
+            # Movimiento instantáneo sincronizado (lo más rápido posible)
+            for ch in target_servos:
+                s_map = SERVO_MAP[ch]
+                if self.hardware_available:
+                    ticks = self.angle_to_ticks(target_angle, s_map['model'])
+                    self.pwm.set_pwm(ch, 0, ticks)
+                self.current_angles[ch] = target_angle
+            
+            # Espera única basada en el delay más largo de los involucrados
+            max_delay = max([SERVO_SPECS[SERVO_MAP[ch]['model']]['delay'] for ch in target_servos])
+            if self.hardware_available:
+                time.sleep(max_delay)
+        else:
+            # Movimiento con velocidad (Sweep paralelo)
+            target_speed = speed
+            # Limitar a la velocidad máxima del servo más lento del grupo
+            min_allowed_speed = min([SERVO_SPECS[SERVO_MAP[ch]['model']]['max_speed'] for ch in target_servos])
+            if target_speed > min_allowed_speed:
+                target_speed = min_allowed_speed
+
+            # Preparar estados iniciales
+            angles_state = {ch: self.current_angles[ch] for ch in target_servos}
+            finished = False
+            delay = 1.0 / target_speed
+
+            while not finished:
+                finished = True
+                for ch in target_servos:
+                    current = angles_state[ch]
+                    if current != target_angle:
+                        step = 1 if target_angle > current else -1
+                        angles_state[ch] += step
+                        finished = False
+                        
+                        if self.hardware_available:
+                            ticks = self.angle_to_ticks(angles_state[ch], SERVO_MAP[ch]['model'])
+                            self.pwm.set_pwm(ch, 0, ticks)
+                        self.current_angles[ch] = angles_state[ch]
+                
+                if not finished:
+                    time.sleep(delay)
 
     def set_global_freq(self, new_freq):
         print(f"\n[ADVERTENCIA] Cambiando frecuencia global a {new_freq}Hz.")
