@@ -22,18 +22,38 @@ SERVO_SPECS = {
 }
 
 SERVO_MAP = {
-    5: {'name': 'boca', 'model': 'REV411097', 'range': [35, 160]},
-    6: {'name': 'ojo_izq_horizontal', 'model': 'S0009M', 'range': [35, 160]},
-    7: {'name': 'ojo_der_horizontal', 'model': 'S0009M', 'range': [35, 160]},
-    8: {'name': 'ojo_izq_vertical', 'model': 'S0009M', 'range': [35, 160]},
-    9: {'name': 'ojo_der_vertical', 'model': 'S0009M', 'range': [35, 160]},
-    10: {'name': 'parpado_superior', 'model': 'S0009M', 'range': [35, 160]},
-    11: {'name': 'parpado_inferior', 'model': 'S0009M', 'range': [35, 160]},
-    12: {'name': 'cuello_roll_izq', 'model': 'REV411097', 'range': [35, 160]},
-    13: {'name': 'cuello_pitch', 'model': 'HS805BB', 'range': [35, 160]},
-    14: {'name': 'cuello_yaw', 'model': 'HS805BB', 'range': [35, 160]},
-    15: {'name': 'cuello_roll_der', 'model': 'REV411097', 'range': [35, 160]},
+    # PIN 5 - BOCA: 40=abierta, 90=cerrada. Sin centro modificado (usa límite superior)
+    5:  {'name': 'boca',             'model': 'REV411097', 'range': [40, 90],   'center': 90},
 
+    # PIN 6 - OJO 1: 40=mirar su derecha, 120=mirar izquierda. Centro: 80
+    6:  {'name': 'ojo_izq_horizontal','model': 'S0009M',   'range': [40, 120],  'center': 80},
+
+    # PIN 7 - OJO 2: 70=arriba, 90=abajo. Centro: 80
+    7:  {'name': 'ojo_der_horizontal','model': 'S0009M',   'range': [70, 90],   'center': 80},
+
+    # PIN 8 - OJO 3 (párpado superior): 40=abierto, 85=cerrado. Sin centro modificado
+    8:  {'name': 'parpado_superior',  'model': 'S0009M',   'range': [40, 85],   'center': 40},
+
+    # PIN 9 - OJO 4 (párpado inferior): 40=abierto, 85=cerrado. Sin centro modificado
+    9:  {'name': 'parpado_inferior',  'model': 'S0009M',   'range': [40, 85],   'center': 40},
+
+    # PIN 10 - OJO 5: 105=arriba, 95=abajo. Centro: 95
+    10: {'name': 'ojo_izq_vertical',  'model': 'S0009M',   'range': [85, 105],  'center': 95},
+
+    # PIN 11 - OJO 6: 40=mirar su derecha, 120=mirar izquierda. Centro: 80
+    11: {'name': 'ojo_der_vertical',  'model': 'S0009M',   'range': [40, 120],  'center': 80},
+
+    # PIN 12 - ROLL 1 (cuello derecho): 40=abajo, 120=arriba. Centro: 90
+    12: {'name': 'cuello_roll_der',   'model': 'REV411097', 'range': [40, 120],  'center': 90},
+
+    # PIN 13 - PITCH: 50=mirar izquierda, 150=mirar derecha. Centro: 100
+    13: {'name': 'cuello_pitch',      'model': 'HS805BB',  'range': [50, 150],  'center': 100},
+
+    # PIN 14 - YAW: sin límites definidos en CSV, se conservan rangos previos
+    14: {'name': 'cuello_yaw',        'model': 'HS805BB',  'range': [35, 160],  'center': 90},
+
+    # PIN 15 - ROLL 2 (cuello izquierdo): 40=abajo, 120=arriba. Centro: 90
+    15: {'name': 'cuello_roll_izq',   'model': 'REV411097', 'range': [40, 120],  'center': 90},
 }
 
 class ServoController:
@@ -52,7 +72,7 @@ class ServoController:
             self.freq = freq
             self.hardware_available = False
         
-        self.current_angles = {ch: 90 for ch in SERVO_MAP.keys()}
+        self.current_angles = {ch: SERVO_MAP[ch].get('center', 90) for ch in SERVO_MAP.keys()}
 
     def angle_to_ticks(self, angle, model):
         spec = SERVO_SPECS[model]
@@ -218,10 +238,14 @@ def menu():
             
             elif choice == '4':
                 print("Inicializando secuencialmente (Micro -> Medios -> Grandes)...")
-                # El orden según servos.md: S0009M (5-10) -> REV411097 (0-2) -> HS805BB (3-4)
-                for ch in [5,6,7,8,9,10, 0,1,2, 3,4]:
-                    print(f"Centrando canal {ch} ({SERVO_MAP[ch]['name']})...")
-                    sc.move_to(ch, 90)
+                # Orden según servos.md: S0009M primero, luego REV411097, después HS805BB
+                order = ['S0009M', 'REV411097', 'HS805BB']
+                for model in order:
+                    channels = [ch for ch, v in SERVO_MAP.items() if v['model'] == model]
+                    for ch in sorted(channels):
+                        center_angle = SERVO_MAP[ch]['center']
+                        print(f"Centrando canal {ch} ({SERVO_MAP[ch]['name']}) a {center_angle}°...")
+                        sc.move_to(ch, center_angle)
                 print("Todo a neutral.")
 
             elif choice == '5':

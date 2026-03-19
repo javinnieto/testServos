@@ -1,0 +1,17 @@
+[Unit]
+Description=InMoov Servo Controller (Flask API)
+After=network.target
+
+[Service]
+# Ajustá el usuario si es distinto
+User=pi
+WorkingDirectory=/home/pi/testServos
+ExecStart=/usr/bin/python3 /home/pi/testServos/app.py
+Restart=on-failure
+RestartSec=5
+
+# Permite al runner de GitHub Actions reiniciar el servicio sin contraseña
+# (ver instrucciones de setup más abajo)
+
+[Install]
+WantedBy=multi-user.target

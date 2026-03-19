@@ -1,0 +1,24 @@
+,,,,,,,,
+,ETIQUETA,PIN DEL SERVO,NOMBRE EN LA APP,CORRECCION,LIMITE INFERIOR,LIMITE SUPERIOR,CENTRO,OBRSERVACION
+,BOCA,5,BOCA,-,40,90,- ,- 
+,OJO 1,6,ojo_izq_horizontal,ojo_der_horizontal,40,120,80,"40 ES MIRAR A SU DERECHA
+120 ES MIRAR IZQUIERDA"
+,OJO 2,7,ojo_der_horizontal,ojo_der_vertical,70,90,80,"70 ES ARRIBA
+90 ES ABAJO"
+,OJO 3,8,ojo_izq_vertical,parpado_superior,40,85,-,"40 ES PARPADO ABIERTO
+85 ES PARPADO CERRADO
+"
+,OJO 4,9,ojo_der_vertical,parpado_inferior,40,85,-,"40 ES PARPADO ABIERTO
+85 ES PARPADO CERRADO
+"
+,OJO 5,10,parpado_superior,ojo_izq_vertical,85,105,95,"105 ES ARRIBA
+95 ES ABAJO"
+,OJO 6,11,parpado_inferior,ojo_izq_horizontal,40,120,80,"40 ES MIRAR A SU DERECHA
+120 ES MIRAR IZQUIERDA"
+,ROLL 1,12,cuello_roll_der,-,40,120,90,"40 ES ROLL ABAJO
+120 ES ROLL ARRIBA"
+,PITCH,13,cuello_pitch,cuello_yaw,50,150,100,"50 ES MIRAR IZQUIERDA
+150 ES MIRAR DERECHA"
+,YAW,14,cuello_yaw,cuello_pitch,,,,
+,ROLL 2,15,cuello_roll_izq,-,40,120,90,"40 ES ROLL ABAJO
+120 ES ROLL ARRIBA"

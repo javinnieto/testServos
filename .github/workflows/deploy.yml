@@ -1,0 +1,94 @@
+name: CI/CD Pipeline — InMoov Servos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ─────────────────────────────────────────────────────────────
+  # Job 1: CI — Verificación de código Python (corre en GitHub)
+  # ─────────────────────────────────────────────────────────────
+  python-ci:
+    name: 🐍 Python Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flask flask-cors smbus2
+
+      - name: Syntax check (compile)
+        run: |
+          python -m py_compile servos.py
+          python -m py_compile app.py
+          echo "✅ Sintaxis OK"
+
+      - name: Validate SERVO_MAP integrity
+        run: |
+          python - <<'EOF'
+          import sys, types
+
+          # Mock Adafruit para que corra sin hardware
+          mock = types.ModuleType('Adafruit_PCA9685')
+          sys.modules['Adafruit_PCA9685'] = mock
+
+          from servos import SERVO_MAP
+
+          errors = []
+          for ch, v in SERVO_MAP.items():
+              lo, hi = v['range']
+              center = v['center']
+              if not (lo <= center <= hi):
+                  errors.append(f"Canal {ch} ({v['name']}): center={center} fuera de [{lo},{hi}]")
+
+          if errors:
+              for e in errors: print(f"❌ {e}")
+              sys.exit(1)
+
+          print(f"✅ SERVO_MAP OK — {len(SERVO_MAP)} servos validados")
+          EOF
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 2: CD — Deploy a la Raspberry Pi (corre en la Pi misma)
+  # ─────────────────────────────────────────────────────────────
+  deploy:
+    name: 🤖 Deploy → Raspberry Pi
+    needs: [python-ci]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted # El runner instalado en la Pi
+
+    steps:
+      - name: Pull latest code
+        run: |
+          cd ~/testServos
+          echo "📥 Actualizando código..."
+          git pull origin main
+
+      - name: Update dependencies
+        run: |
+          cd ~/testServos
+          echo "📦 Actualizando dependencias..."
+          python3 -m pip install -r requirements.txt --break-system-packages
+
+      - name: Restart service
+        run: |
+          echo "🔄 Reiniciando servicio inmoov-servos..."
+          sudo systemctl restart inmoov-servos
+          sleep 3
+
+      - name: Health check
+        run: |
+          echo "🔍 Verificando que el servicio está activo..."
+          sudo systemctl is-active --quiet inmoov-servos \
+            && echo "✅ Servicio corriendo OK" \
+            || (echo "❌ El servicio falló al arrancar" && sudo journalctl -u inmoov-servos -n 20 && exit 1)

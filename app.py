@@ -20,7 +20,7 @@ def get_servos():
             'model': info['model'],
             'min': info['range'][0],
             'max': info['range'][1],
-            'current': sc.current_angles.get(ch, 90)
+            'current': sc.current_angles.get(ch, info.get('center', 90))
         })
     return jsonify(data)
 
@@ -46,8 +46,9 @@ def move_group():
 
 @app.route('/api/neutral', methods=['POST'])
 def all_neutral():
-    for ch in sorted(SERVO_MAP.keys()):
-        sc.move_to(ch, 90)
+    for ch, info in SERVO_MAP.items():
+        center = info.get('center', 90)
+        sc.move_to(ch, center)
     return jsonify({'status': 'ok'})
 
 if __name__ == '__main__':

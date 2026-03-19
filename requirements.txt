@@ -1,0 +1,6 @@
+Flask>=3.0.0
+flask-cors>=4.0.0
+smbus2>=0.4.0
+# Adafruit_PCA9685 se instala desde el repo oficial en la Pi:
+# pip install adafruit-circuitpython-pca9685
+# o el wrapper legacy: pip install Adafruit_PCA9685
